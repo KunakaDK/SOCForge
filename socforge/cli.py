@@ -16,10 +16,15 @@ from .simulator import generate_demo_events
 
 def _post(url: str, payload: dict, secret: str) -> dict:
     raw = json.dumps(payload, separators=(",", ":")).encode("utf-8")
-    request = urllib.request.Request(url, data=raw, headers={
-        "Content-Type": "application/json",
-        "X-SOCForge-Signature": sign_payload(raw, secret),
-    }, method="POST")
+    request = urllib.request.Request(
+        url,
+        data=raw,
+        headers={
+            "Content-Type": "application/json",
+            "X-SOCForge-Signature": sign_payload(raw, secret),
+        },
+        method="POST",
+    )
     try:
         with urllib.request.urlopen(request, timeout=10) as response:
             return json.loads(response.read().decode("utf-8"))
@@ -40,7 +45,9 @@ def cmd_simulate(args: argparse.Namespace) -> int:
             cycle_posted = 0
             cycle_alerts = 0
             for event in generate_demo_events(args.seed + iterations):
-                result = _post(f"{args.api_url.rstrip('/')}/api/events", event, settings.hmac_secret)
+                result = _post(
+                    f"{args.api_url.rstrip('/')}/api/events", event, settings.hmac_secret
+                )
                 cycle_posted += 1
                 cycle_alerts += len(result.get("alerts_created", []))
                 posted += 1
@@ -48,11 +55,16 @@ def cmd_simulate(args: argparse.Namespace) -> int:
             iterations += 1
 
             if args.loop or args.iterations > 1:
-                print(json.dumps({
-                    "iteration": iterations,
-                    "events_posted": cycle_posted,
-                    "alerts_created": cycle_alerts,
-                }), flush=True)
+                print(
+                    json.dumps(
+                        {
+                            "iteration": iterations,
+                            "events_posted": cycle_posted,
+                            "alerts_created": cycle_alerts,
+                        }
+                    ),
+                    flush=True,
+                )
 
             if args.loop or iterations < args.iterations:
                 time.sleep(args.interval)
@@ -68,7 +80,7 @@ def cmd_simulate(args: argparse.Namespace) -> int:
         summary["iterations_completed"] = iterations
         if interrupted:
             summary["interrupted"] = True
-    print(json.dumps(summary, indent=2))
+    print(json.dumps(summary), flush=True)
     return 0
 
 
@@ -83,14 +95,22 @@ def cmd_export_sample(args: argparse.Namespace) -> int:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(prog="socforge", description="SOCForge defensive SOC lab utility")
+    parser = argparse.ArgumentParser(
+        prog="socforge", description="SOCForge defensive SOC lab utility"
+    )
     sub = parser.add_subparsers(required=True)
     simulate = sub.add_parser("simulate", help="send synthetic telemetry to a running SOCForge API")
     simulate.add_argument("--api-url", default="http://127.0.0.1:8000")
     simulate.add_argument("--seed", type=int, default=41)
-    simulate.add_argument("--loop", action="store_true", help="repeat continuously until interrupted")
-    simulate.add_argument("--iterations", type=int, default=1, help="number of batches to send (default: 1)")
-    simulate.add_argument("--interval", type=float, default=5.0, help="seconds between batches (default: 5)")
+    simulate.add_argument(
+        "--loop", action="store_true", help="repeat continuously until interrupted"
+    )
+    simulate.add_argument(
+        "--iterations", type=int, default=1, help="number of batches to send (default: 1)"
+    )
+    simulate.add_argument(
+        "--interval", type=float, default=5.0, help="seconds between batches (default: 5)"
+    )
     simulate.set_defaults(func=cmd_simulate)
     export = sub.add_parser("export-sample", help="write synthetic events to a JSONL file")
     export.add_argument("--output", default="samples/synthetic_events.jsonl")
@@ -106,7 +126,7 @@ def main() -> None:
         raise SystemExit(args.func(args))
     except RuntimeError as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
-        raise SystemExit(2)
+        raise SystemExit(2) from exc
 
 
 if __name__ == "__main__":

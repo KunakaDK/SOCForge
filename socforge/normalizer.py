@@ -26,7 +26,17 @@ def normalize_wazuh(raw: dict[str, Any]) -> dict[str, Any]:
     agent = raw.get("agent") or {}
     data = raw.get("data") or {}
     level = rule.get("level", 3)
-    severity = "critical" if int(level or 0) >= 14 else "high" if int(level or 0) >= 10 else "medium" if int(level or 0) >= 7 else "low" if int(level or 0) >= 4 else "info"
+    severity = (
+        "critical"
+        if int(level or 0) >= 14
+        else "high"
+        if int(level or 0) >= 10
+        else "medium"
+        if int(level or 0) >= 7
+        else "low"
+        if int(level or 0) >= 4
+        else "info"
+    )
     return {
         "timestamp": _to_iso(raw.get("timestamp")),
         "source": "wazuh",
@@ -38,7 +48,12 @@ def normalize_wazuh(raw: dict[str, Any]) -> dict[str, Any]:
         "username": data.get("srcuser") or data.get("user") or data.get("dstuser"),
         "process": data.get("process") or data.get("win", {}).get("eventdata", {}).get("image"),
         "message": rule.get("description") or "Wazuh security alert",
-        "attributes": {"rule_id": rule.get("id"), "rule_level": level, "groups": rule.get("groups", []), "mitre": rule.get("mitre", {})},
+        "attributes": {
+            "rule_id": rule.get("id"),
+            "rule_level": level,
+            "groups": rule.get("groups", []),
+            "mitre": rule.get("mitre", {}),
+        },
     }
 
 
@@ -62,18 +77,30 @@ def normalize_suricata(raw: dict[str, Any]) -> dict[str, Any]:
         "username": None,
         "process": None,
         "message": alert.get("signature") or f"Suricata {event_type} event",
-        "attributes": {"signature_id": alert.get("signature_id"), "category": alert.get("category"), "flow_id": raw.get("flow_id"), "proto": raw.get("proto")},
+        "attributes": {
+            "signature_id": alert.get("signature_id"),
+            "category": alert.get("category"),
+            "flow_id": raw.get("flow_id"),
+            "proto": raw.get("proto"),
+        },
     }
 
 
 def normalize_sysmon(raw: dict[str, Any]) -> dict[str, Any]:
     event_id = str(raw.get("EventID") or raw.get("event_id") or "")
     eventdata = raw.get("EventData") or raw.get("eventdata") or {}
-    mapping = {1: "process_start", 3: "network_connection", 11: "file_integrity_change", 13: "registry_change"}
+    mapping = {
+        1: "process_start",
+        3: "network_connection",
+        11: "file_integrity_change",
+        13: "registry_change",
+    }
     return {
         "timestamp": _to_iso(raw.get("UtcTime") or raw.get("timestamp")),
         "source": "sysmon",
-        "event_type": mapping.get(int(event_id), "sysmon_event") if event_id.isdigit() else "sysmon_event",
+        "event_type": mapping.get(int(event_id), "sysmon_event")
+        if event_id.isdigit()
+        else "sysmon_event",
         "severity": "info",
         "host": raw.get("Computer") or raw.get("host"),
         "src_ip": eventdata.get("SourceIp") or eventdata.get("SourceAddress"),
