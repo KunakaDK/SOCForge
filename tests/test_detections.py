@@ -6,7 +6,7 @@ from socforge.detections import evaluate_event
 def make_event(i, event_type="authentication_failure", src_ip="192.0.2.44"):
     return {
         "id": i,
-        "event_time": (datetime.now(timezone.utc) - timedelta(seconds=(6-i)*30)).isoformat(),
+        "event_time": (datetime.now(timezone.utc) - timedelta(seconds=(6 - i) * 30)).isoformat(),
         "event_type": event_type,
         "severity": "low",
         "src_ip": src_ip,

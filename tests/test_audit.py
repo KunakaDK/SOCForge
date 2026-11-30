@@ -1,5 +1,5 @@
 from socforge.audit import append_audit, verify_audit_chain
-from socforge.db import init_db, connect
+from socforge.db import connect, init_db
 
 
 def test_audit_chain_verifies_and_detects_tampering(tmp_path):

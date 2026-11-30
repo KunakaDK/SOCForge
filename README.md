@@ -1,5 +1,7 @@
 # SOCForge - Blue-Team SOC Engineering Lab
 
+[![CI](https://github.com/KunakaDK/SOCForge/actions/workflows/ci.yml/badge.svg)](https://github.com/KunakaDK/SOCForge/actions/workflows/ci.yml)
+
 **SOCForge** is a defensive, locally runnable security operations laboratory for a cybersecurity engineering portfolio. It demonstrates security telemetry ingestion, normalisation, transparent detection rules, alert triage, incident records, vulnerability operations and tamper-evident audit history.
 
 > **Portfolio integrity:** this repository is a training implementation. Its simulator creates synthetic events using documentation-only IP ranges. It is not a production SIEM, EDR, MDR platform or a substitute for an enterprise SOC. Do not claim real-world detection performance from synthetic fixtures.
@@ -123,13 +125,16 @@ docker compose up --build
 
 The service binds to `127.0.0.1:8000` and persists SQLite data in `./data`. Keep it local; do not expose this lab directly to the internet.
 
-## Run tests
+## Run tests and checks
 
 ```bash
-pytest
+pip install -e ".[dev]"
+pytest          # 11 tests: API integration, detections, signatures, audit-chain tampering
+ruff check .    # lint
+ruff format --check .
 ```
 
-The tests cover HMAC integrity, core detection logic, API alert/incident workflow, rejection of unsigned telemetry and audit-chain tamper detection.
+The same checks run on every push through GitHub Actions (`.github/workflows/ci.yml`).
 
 ## Detection rules
 
